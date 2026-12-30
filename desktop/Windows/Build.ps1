@@ -1,3 +1,4 @@
+param([switch]$ExternalArt)
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath $PSScriptRoot
 $compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
@@ -11,6 +12,11 @@ if (Test-Path $data) { Remove-Item -LiteralPath $data }
 $zip = [IO.Compression.ZipFile]::Open($data, 'Create')
 try {
   foreach ($leaf in 'Stadi.m','Lines.h','Facts.h','Features.h','Art/Idle.png','Art/Acts.png','Art/Run.png','Art/Leap.png','Art/Feeling.png','Art/Stride.png','Art/Home.png','Art/Hats.png') {
+    if ($ExternalArt -and $leaf.StartsWith("Art/")) {
+      $null = New-Item -ItemType Directory -Force -Path "$outPath\Art"
+      Copy-Item (Join-Path $source $leaf) "$outPath\Art"
+      continue
+    }
     $null = [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, (Join-Path $source $leaf), "Stadi/$leaf")
   }
 } finally { $zip.Dispose() }
@@ -19,5 +25,7 @@ $exe = Join-Path $outPath 'Stadi.exe'
 if ($LASTEXITCODE -ne 0) { throw 'Compilation failed.' }
 $test = Start-Process -FilePath $exe -ArgumentList '--check' -PassThru -Wait
 if ($test.ExitCode -ne 0) { throw 'Resource check failed.' }
-Compress-Archive -Path $exe,'Start.txt' -DestinationPath "$outPath\Stadi_Windows_x64.zip" -Force
+$items = @($exe,'Start.txt')
+if ($ExternalArt) { $items += "$outPath\Art" }
+Compress-Archive -Path $items -DestinationPath "$outPath\Stadi_Windows_x64.zip" -Force
 Write-Host "Built $exe"

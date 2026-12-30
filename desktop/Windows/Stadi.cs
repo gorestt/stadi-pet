@@ -95,7 +95,8 @@ class Stadi : Form {
    if(words.Count<52||topics.Count<19)throw new Exception("Не найдены реплики 0.11.");
    int i=0;
    foreach(string n in "Idle Acts Run Leap Feeling Stride Home Hats".Split(' ')){
-    using(var f=z.GetEntry("Stadi/Art/"+n+".png").Open())
+    var entry=z.GetEntry("Stadi/Art/"+n+".png");
+    using(Stream f=entry==null?File.OpenRead(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"Art",n+".png")):entry.Open())
     using(var stream=new MemoryStream()){f.CopyTo(stream);stream.Position=0;using(var im=new Bitmap(stream))art[i++]=new Bitmap(im);}
    }
   }

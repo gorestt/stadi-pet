@@ -22,7 +22,7 @@
 
 Скачайте репозиторий целиком. В папке Stadi хранятся общие изображения, тексты и координаты кадров. Для сборки нужны обе папки.
 
-- Windows 10 или 11 x64 с .NET Framework 4.8. Запустите Windows/Build.ps1 в Windows PowerShell 5.1. Сценарий создает Windows/build/Stadi.exe и проверяет встроенные ресурсы в режиме `--check`.
+- Windows 10 или 11 x64 с .NET Framework 4.8. Запустите Windows/Build.ps1 в Windows PowerShell 5.1. Сценарий создает Windows/build/Stadi.exe и проверяет встроенные ресурсы в режиме `--check`. Для варианта с отдельной папкой Art укажите параметр `-ExternalArt`.
 - macOS 12 или новее с чипом Apple и инструментами командной строки Xcode. Запустите Stadi/Build.command. Результат появится в Stadi/build/Stadi.app.
 
 Пробные сборки без сертификата издателя. Сборка для Mac имеет локальную подпись ad hoc и не проходила нотариальную проверку Apple.
