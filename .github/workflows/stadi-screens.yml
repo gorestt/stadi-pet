@@ -59,7 +59,7 @@ jobs:
                       NSString *path=[dir stringByAppendingPathComponent:n];
                       if ([fm fileExistsAtPath:path] && [space setDesktopImageURL:[NSURL fileURLWithPath:path] forScreen:[NSScreen mainScreen] options:@{} error:nil]) break;
                     }
-                    later(1.0,^{snapshot(@"Mac-01");});
+                    later(1.0,^{[buddy hello:nil];});
                     later(1.7,^{[buddy home:nil];[house setFrameOrigin:P(118,116)];});
                     later(2.6,^{snapshot(@"Mac-02");});
                     later(3.1,^{[buddy options:nil];[settings setFrameOrigin:P(120,76)];});
@@ -70,11 +70,27 @@ jobs:
                     later(6.8,^{snapshot(@"Mac-05");});
                     later(7.5,^{[buddy nap:nil];});
                     later(9.0,^{snapshot(@"Mac-06");});
-                    later(10.0,^{[buddy nap:nil];[house orderOut:nil];featureCommand(3);hush();[buddy coffee:nil];});
+                    later(10.0,^{[buddy nap:nil];[house orderOut:nil];featureCommand(0);featureCommand(30);hush();[buddy hello:nil];});
                     later(11.0,^{snapshot(@"Mac-07");});
                     later(11.6,^{[buddy home:nil];featureCommand(3);featureCommand(15);});
                     later(12.6,^{snapshot(@"Mac-08");});
-                    later(13.2,^{[NSApp terminate:nil];});
+                    later(13.3,^{
+                      [house orderOut:nil];hush();featureCommand(2);
+                      NSMenu *opened=menu;
+                      NSTimer *shot=[NSTimer timerWithTimeInterval:0.65 repeats:NO block:^(NSTimer *ev){
+                        snapshot(@"Mac-09");
+                        [opened cancelTracking];
+                      }];
+                      [[NSRunLoop mainRunLoop] addTimer:shot forMode:NSEventTrackingRunLoopMode];
+                      [[NSRunLoop mainRunLoop] addTimer:shot forMode:NSDefaultRunLoopMode];
+                      [opened popUpMenuPositioningItem:nil atLocation:NSMakePoint(307,702) inView:nil];
+                    });
+                    later(15.1,^{featureCommand(0);featureCommand(30);[buddy ball:nil];});
+                    later(15.8,^{snapshot(@"Mac-10");});
+                    later(16.4,^{snapshot(@"Mac-11");});
+                    later(17.2,^{[buddy music:nil];});
+                    later(18.6,^{snapshot(@"Mac-12");});
+                    later(19.2,^{[NSApp terminate:nil];});
                   }
               '''),encoding="utf-8")
       - name: macOS screenshots
@@ -83,10 +99,6 @@ jobs:
           export STADI_TEST_SHOTS="$PWD/shots"
           cd desktop/Stadi
           zsh Build.command
-          ls "/System/Library/Desktop Pictures" | head -80
-          printf 'План на сегодня\n\n1. Закончить презентацию\n2. Позвонить родителям\n3. Угостить Стади печеньем\n4. Сделать перерыв на чай\n' > "$RUNNER_TEMP/Plan.txt"
-          open -a TextEdit "$RUNNER_TEMP/Plan.txt" || true
-          sleep 2
           build/Stadi.app/Contents/MacOS/Stadi -scale 3 -homeX 725 -homeY 140 -active NO
           ls -l "$STADI_TEST_SHOTS"
       - uses: actions/upload-artifact@v4
