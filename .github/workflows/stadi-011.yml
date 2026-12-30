@@ -1,0 +1,59 @@
+name: Stadi desktop 0.11
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/stadi-011.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          cd desktop/Stadi
+          cc Tests.c -lm -o "$RUNNER_TEMP/animate"
+          "$RUNNER_TEMP/animate"
+          cc LocalTests.c -o "$RUNNER_TEMP/files"
+          "$RUNNER_TEMP/files"
+          zsh Build.command
+          ditto -c -k --keepParent build/Stadi.app ../../Stadi_0.11.app.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac
+          path: Stadi_0.11.app.zip
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - shell: powershell
+        run: |
+          & .\desktop\Windows\Build.ps1
+          $p = Start-Process -FilePath "$env:GITHUB_WORKSPACE\desktop\Windows\build\Stadi.exe" -ArgumentList '--smoke' -PassThru
+          if (!$p.WaitForExit(30000) -or $p.ExitCode -ne 0) { throw 'Window startup check failed' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: desktop/Windows/build/Stadi_Windows_x64.zip
+  release:
+    needs: [mac, windows]
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum *.zip > SHA256SUMS.txt
+          gh release create desktop-v0.11 *.zip SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Стади 0.11 для Windows и macOS" --notes "Распакуйте архив своей системы. Для Windows 10/11 x64 откройте Stadi.exe, для Mac с чипом Apple откройте Stadi.app. Пробная версия без цифровой подписи издателя и нотариального заверения Apple. Настройки открываются правым щелчком по еноту."
