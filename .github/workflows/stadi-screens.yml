@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-2022]
+        os: [macos-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 7
     steps:
@@ -52,76 +52,30 @@ jobs:
                         [[rep representationUsingType:NSBitmapImageFileTypePNG properties:@{}] writeToFile:path atomically:YES];
                       }
                     };
+                    NSWorkspace *space=[NSWorkspace sharedWorkspace];
+                    NSString *dir=@"/System/Library/Desktop Pictures/";
+                    NSFileManager *fm=[NSFileManager defaultManager];
+                    for (NSString *n in @[@"Sonoma.heic",@"Ventura Graphic.heic",@"Monterey Graphic.heic",@"Big Sur Graphic.heic",@"Solar Gradients.heic",@"Hello Blue.heic",@"Chroma Blue.heic",@"The Lake.heic",@"Tahoe.heic"]) {
+                      NSString *path=[dir stringByAppendingPathComponent:n];
+                      if ([fm fileExistsAtPath:path] && [space setDesktopImageURL:[NSURL fileURLWithPath:path] forScreen:[NSScreen mainScreen] options:@{} error:nil]) break;
+                    }
                     later(1.0,^{snapshot(@"Mac-01");});
-                    later(1.7,^{[buddy home:nil];});
+                    later(1.7,^{[buddy home:nil];[house setFrameOrigin:P(118,116)];});
                     later(2.6,^{snapshot(@"Mac-02");});
-                    later(3.1,^{[buddy options:nil];});
+                    later(3.1,^{[buddy options:nil];[settings setFrameOrigin:P(120,76)];});
                     later(4.0,^{snapshot(@"Mac-03");});
-                    later(4.5,^{[settings orderOut:nil];featureCommand(34);featureCommand(4);});
+                    later(4.5,^{[settings orderOut:nil];[buddy home:nil];featureCommand(34);featureCommand(4);});
                     later(5.3,^{snapshot(@"Mac-04");});
-                    later(5.9,^{[buddy ask:nil];});
+                    later(5.9,^{featureCommand(1);[buddy ask:nil];});
                     later(6.8,^{snapshot(@"Mac-05");});
                     later(7.5,^{[buddy nap:nil];});
                     later(9.0,^{snapshot(@"Mac-06");});
-                    later(10.0,^{[NSApp terminate:nil];});
+                    later(10.0,^{[buddy nap:nil];[house orderOut:nil];featureCommand(3);hush();[buddy coffee:nil];});
+                    later(11.0,^{snapshot(@"Mac-07");});
+                    later(11.6,^{[buddy home:nil];featureCommand(3);featureCommand(15);});
+                    later(12.6,^{snapshot(@"Mac-08");});
+                    later(13.2,^{[NSApp terminate:nil];});
                   }
-              '''),encoding="utf-8")
-          else:
-              from pathlib import Path
-              Path("Plan.txt").write_text("План на сегодня\r\n\r\n  1. Закончить презентацию\r\n  2. Проверить список источников\r\n  3. Угостить Стади печеньем\r\n  4. Сделать перерыв на чай",encoding="utf-8-sig")
-              p=Path("desktop/Windows/Stadi.cs")
-              s=p.read_text(encoding="utf-8-sig")
-              assert '    using(var form=new Stadi()){' in s
-              s=s.replace('class Stadi : Form {','class Stadi : Form {\n [DllImport("user32.dll")]static extern bool MoveWindow(IntPtr handle,int x,int y,int w,int h,bool redraw);\n [DllImport("gdi32.dll")]static extern bool BitBlt(IntPtr target,int x,int y,int width,int height,IntPtr source,int sx,int sy,uint flags);')
-              p.write_text(''+s.replace('    using(var form=new Stadi()){',r'''    using(var form=new Stadi()){
-                   if(Environment.GetEnvironmentVariable("GITHUB_ACTIONS")=="true" && Environment.GetEnvironmentVariable("STADI_TEST_SHOTS")!=null) {
-                    string directory=Environment.GetEnvironmentVariable("STADI_TEST_SHOTS");
-                    Action<string> capture=delegate(string name){
-                     var area=Screen.PrimaryScreen.Bounds;
-                     using(var bmp=new Bitmap(area.Width,area.Height,PixelFormat.Format24bppRgb))
-                     using(var g=Graphics.FromImage(bmp)) {
-                      IntPtr target=g.GetHdc(), origin=GetDC(IntPtr.Zero);
-                      try{if(!BitBlt(target,0,0,area.Width,area.Height,origin,area.X,area.Y,0x40CC0020))throw new Exception("No Windows display");}
-                      finally{ReleaseDC(IntPtr.Zero,origin);g.ReleaseHdc(target);}
-                      bmp.Save(Path.Combine(directory,"Windows-"+name+".png"),ImageFormat.Png);
-                     }
-                    };
-                    form.Shown+=async delegate{
-                     try {
-                      await System.Threading.Tasks.Task.Delay(1000);
-                      capture("01");
-                      form.HideSpeech();
-                      Cursor.Position=new Point((int)form.x-542,142);
-                      form.MenuAt();
-                      await System.Threading.Tasks.Task.Delay(550);
-                      capture("02");
-                      ((ToolStripMenuItem)form.menu.Items[4]).ShowDropDown();
-                      await System.Threading.Tasks.Task.Delay(600);
-                      capture("03");
-                      ((ToolStripMenuItem)form.menu.Items[4]).DropDownItems[3].PerformClick();
-                      form.menu.Close();
-                      var editor=Process.Start("notepad.exe",Path.Combine(Path.GetDirectoryName(directory),"Plan.txt"));
-                      await System.Threading.Tasks.Task.Delay(1300);
-                      if(editor!=null){editor.Refresh();MoveWindow(editor.MainWindowHandle,124,114,535,365,true);}
-                      form.Fact();
-                      await System.Threading.Tasks.Task.Delay(850);
-                      capture("04");
-                      form.HideSpeech();
-                      form.Feed("eat");
-                      await System.Threading.Tasks.Task.Delay(650);
-                      capture("05");
-                      form.HideSpeech();
-                      form.Play("coffee",7);form.Say("Я с кружкой. Где у нас уютно?");
-                      await System.Threading.Tasks.Task.Delay(950);
-                      capture("07");
-                      form.HideSpeech();
-                      form.Play("sleep",0);form.asleep=true;
-                      await System.Threading.Tasks.Task.Delay(1500);
-                      capture("06");
-                     } catch(Exception error) { File.WriteAllText(Path.Combine(directory,"error.txt"),error.ToString()); }
-                     finally {form.Close();}
-                    };
-                   }
               '''),encoding="utf-8")
       - name: macOS screenshots
         if: runner.os == 'macOS'
@@ -129,24 +83,12 @@ jobs:
           export STADI_TEST_SHOTS="$PWD/shots"
           cd desktop/Stadi
           zsh Build.command
-          build/Stadi.app/Contents/MacOS/Stadi -scale 3 -homeX 835 -homeY 90 -active NO
+          ls "/System/Library/Desktop Pictures" | head -80
+          printf 'План на сегодня\n\n1. Закончить презентацию\n2. Позвонить родителям\n3. Угостить Стади печеньем\n4. Сделать перерыв на чай\n' > "$RUNNER_TEMP/Plan.txt"
+          open -a TextEdit "$RUNNER_TEMP/Plan.txt" || true
+          sleep 2
+          build/Stadi.app/Contents/MacOS/Stadi -scale 3 -homeX 725 -homeY 140 -active NO
           ls -l "$STADI_TEST_SHOTS"
-      - name: Windows screenshots
-        if: runner.os == 'Windows'
-        shell: powershell
-        run: |
-          $env:STADI_TEST_SHOTS = "$env:GITHUB_WORKSPACE\shots"
-          & .\desktop\Windows\Build.ps1
-          $key = 'HKCU:\Software\StudyHelper24\Stadi'
-          New-Item -Path $key -Force | Out-Null
-          foreach ($setting in @{size=158;x=732;y=405;auto=0}.GetEnumerator()) {
-            New-ItemProperty $key -Name $setting.Key -Value $setting.Value -PropertyType DWord -Force | Out-Null
-          }
-          (New-Object -ComObject Shell.Application).MinimizeAll()
-          Start-Sleep -Seconds 1
-          $process = Start-Process -FilePath "$env:GITHUB_WORKSPACE\desktop\Windows\build\Stadi.exe" -ArgumentList '--ui-test' -PassThru
-          if (!$process.WaitForExit(30000) -or $process.ExitCode -ne 0) {throw 'App did not complete'}
-          if (Test-Path "$env:STADI_TEST_SHOTS\error.txt") { Get-Content "$env:STADI_TEST_SHOTS\error.txt"; throw 'Windows screenshot failed' }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
